@@ -1,0 +1,724 @@
+from tkinter import *
+import numpy as np
+import math
+def solver(x1, y1, x2, y2, x3, y3, x4, y4, P, P_angle, roller_angle):
+pi = math.pi;
+sqrt = math.sqrt;
+cos = math.cos;
+sin = math.sin;
+tan = math.tan;
+#INPUTS
+#Truss node coordinates --> x1, y1, z2, y2, x3, y3, x4, y4
+#Force magnitude--> P
+#Force angle --> P_angle
+#Roller angle --> roller_angle
+#Material Properties
+E_a = 30*10**6; #psi
+d_a = 0.5; #in
+A_a = (pi*d_a**2)/4;
+E_b = 11*10**6; #psi
+d_b = 0.4; #in
+A_b = (pi*d_b**2)/4;
+#defining node column numbers for purpose of calculating K
+u1 = 0;
+v1 = 1;
+u2 = 2;
+v2 = 3;
+u3 = 4;
+v3 = 5;
+u4 = 6;
+v4 = 7;
+#Creating zero global stiffness matrix
+K = np.zeros((8,8));
+#Element 1 - node 1 --> node 2
+#Coordinate of nodes=
+L1 = sqrt((x1-x2)**2 + (y1-y2)**2); #length of element
+l = (x2-x1)/L1;
+m = (y2-y1)/L1;
+l1 = l;
+m1 = m;
+#Stifness matrix
+E1 = E_a;
+A1 = A_a;
+k1 = (E1*A1)/L1 * np.float64([[l**2, l*m, -l**2, -l*m],
+[l*m, m**2, -l*m, -m**2],
+[-l**2, -l*m, l**2, l*m],
+[-l*m, -m**2, l*m, m**2]]);
+#Filling global matrix
+#column of u1
+j=0;
+for i in range(u1,v2+1):
+K[i,u1] = K[i,u1] + k1[j,0];
+j=j+1;
+#column of v1
+j=0;
+for i in range(u1,v2+1):
+K[i,v1] = K[i,v1] + k1[j,1];
+j=j+1;
+#column of u2
+j=0;
+for i in range (u1,v2+1):
+K[i,u2] = K[i,u2] + k1[j,2];
+j=j+1;
+#column of v2
+j=0;
+for i in range (u1,v2+1):
+K[i,v2] = K[i,v2] + k1[j,3];
+j=j+1;
+#Element 2 - node 1 --> node 3
+#Coordinate of nodes
+L2 = sqrt((x1-x3)**2 + (y1-y3)**2); #length of element
+l = (x3-x1)/L2;
+m = (y3-y1)/L2;
+l2 = l;
+m2 = m;
+#Stifness matrix
+E2 = E_b;
+A2 = A_b;
+k2 = (E2*A2)/L2 * np.float64([[l**2, l*m, -l**2, -l*m],
+[l*m, m**2, -l*m, -m**2],
+[-l**2, -l*m, l**2, l*m],
+[-l*m, -m**2, l*m, m**2]]);
+#%Filling global matrix
+#column of u1
+j=0;
+for i in range(u1,v1+1):
+K[i,u1] = K[i,u1] + k2[j,0];
+j=j+1;
+for i in range(u3,v3+1):
+K[i,u1] = K[i,u1] + k2[j,0];
+j=j+1;
+#column of v1
+j=0;
+for i in range(u1,v1+1):
+K[i,v1] = K[i,v1] + k2[j,1];
+j=j+1;
+for i in range(u3,v3+1):
+K[i,v1] = K[i,v1] + k2[j,1];
+j=j+1;
+#column of u3
+j=0;
+for i in range(u1,v1+1):
+K[i,u3] = K[i,u3] + k2[j,2];
+j=j+1;
+for i in range(u3,v3+1):
+K[i,u3] = K[i,u3] + k2[j,2];
+j=j+1;
+#column of v3
+j=0;
+for i in range(u1,v1+1):
+K[i,v3] = K[i,v3] + k2[j,3];
+j=j+1;
+for i in range(u3,v3+1):
+K[i,v3] = K[i,v3] + k2[j,3];
+j=j+1;
+#Element 3- node 2 --> node 3
+#Coordinate of nodes
+L3 = sqrt((x2-x3)**2 + (y2-y3)**2); #length of element
+l = (x3-x2)/L3;
+m = (y3-y2)/L3;
+l3 = l;
+m3 = m;
+#Stifness matrix
+E3 = E_a;
+A3 = A_a;
+k3 = (E3*A3)/L3 * np.float64([[l**2, l*m, -l**2, -l*m],
+[l*m, m**2, -l*m, -m**2],
+[-l**2, -l*m, l**2, l*m],
+[-l*m, -m**2, l*m, m**2]]);
+#Filling global matrix
+#column of u2
+j=0;
+for i in range(u2,v2+1):
+K[i,u2] = K[i,u2] + k3[j,0];
+j=j+1;
+for i in range(u3,v3+1):
+K[i,u2] = K[i,u2] + k3[j,0];
+j=j+1;
+#column of v2
+j=0;
+for i in range(u2,v2+1):
+K[i,v2] = K[i,v2] + k3[j,1];
+j=j+1;
+for i in range(u3,v3+1):
+K[i,v2] = K[i,v2] + k3[j,1];
+j=j+1;
+#column of u3
+j=0;
+for i in range(u2,v2+1):
+K[i,u3] = K[i,u3] + k3[j,2];
+j=j+1;
+for i in range(u3,v3+1):
+K[i,u3] = K[i,u3] + k3[j,2];
+j=j+1;
+#column of v3
+j=0;
+for i in range(u2,v2+1):
+K[i,v3] = K[i,v3] + k3[j,3];
+j=j+1;
+for i in range(u3,v3+1):
+K[i,v3] = K[i,v3] + k3[j,3];
+j=j+1;
+#Element 4- node 2 --> node 4
+#Coordinate of nodes
+L4 = sqrt((x2-x4)**2 + (y2-y4)**2); #length of element
+l = (x4-x2)/L4;
+m = (y4-y2)/L4;
+l4 = l;
+m4 = m;
+#Stifness matrix
+E4 = E_b;
+A4 = A_b;
+k4 = (E4*A4)/L4 * np.float64([[l**2, l*m, -l**2, -l*m],
+[l*m, m**2, -l*m, -m**2],
+[-l**2, -l*m, l**2, l*m],
+[-l*m, -m**2, l*m, m**2]]);
+#Filling global matrix
+#column of u2
+j=0;
+for i in range(u2,v2+1):
+K[i,u2] = K[i,u2] + k4[j,0];
+j=j+1;
+for i in range(u4,v4+1):
+K[i,u2] = K[i,u2] + k4[j,0];
+j=j+1;
+#column of v2
+j=0;
+for i in range(u2,v2+1):
+K[i,v2] = K[i,v2] + k4[j,1];
+j=j+1;
+for i in range(u4,v4+1):
+K[i,v2] = K[i,v2] + k4[j,1];
+j=j+1;
+#column of u4
+j=0;
+for i in range(u2,v2+1):
+K[i,u4] = K[i,u4] + k4[j,2];
+j=j+1;
+for i in range(u4,v4+1):
+K[i,u4] = K[i,u4] + k4[j,2];
+j=j+1;
+#column of v4
+j=0;
+for i in range(u2,v2+1):
+K[i,v4] = K[i,v4] + k4[j,3];
+j=j+1;
+for i in range(u4,v4+1):
+K[i,v4] = K[i,v4] + k4[j,3];
+j=j+1;
+#Element 5- node 3 --> node 4
+#Coordinate of nodes
+L5 = sqrt((x3-x4)**2 + (y3-y4)**2); #length of element
+l = (x4-x3)/L5;
+m = (y4-y3)/L5;
+l5 = l;
+m5 = m;
+#Stifness matrix
+E5 = E_a;
+A5 = A_a;
+k5 = (E5*A5)/L5 * np.float64([[l**2, l*m, -l**2, -l*m],
+[l*m, m**2, -l*m, -m**2],
+[-l**2, -l*m, l**2, l*m],
+[-l*m, -m**2, l*m, m**2]]);
+#Filling global matrix
+#column of u3
+j=0;
+for i in range(u3,v3+1):
+K[i,u3] = K[i,u3] + k5[j,0];
+j=j+1;
+for i in range(u4,v4+1):
+K[i,u3] = K[i,u3] + k5[j,0];
+j=j+1;
+#column of v3
+j=0;
+for i in range(u3,v3+1):
+K[i,v3] = K[i,v3] + k5[j,1];
+j=j+1;
+for i in range(u4,v4+1):
+K[i,v3] = K[i,v3] + k5[j,1];
+j=j+1;
+#column of u4
+j=0;
+for i in range(u3,v3+1):
+K[i,u4] = K[i,u4] + k5[j,2];
+j=j+1;
+for i in range(u4,v4+1):
+K[i,u4] = K[i,u4] + k5[j,2];
+j=j+1;
+#column of v4
+j=0;
+for i in range(u3,v3+1):
+K[i,v4] = K[i,v4] + k5[j,3];
+j=j+1;
+for i in range(u4,v4+1):
+K[i,v4] = K[i,v4] + k5[j,3];
+j=j+1;
+#Boundary conditions
+F1x = P*cos(P_angle*pi/180);
+F1y = P*sin(P_angle*pi/180);
+F2x = 0;
+F2y = 0;
+#Roller angle #input in degrees
+roller_angle = pi/2 + (roller_angle*pi/180);
+l = cos(roller_angle);
+m = sin(roller_angle);
+tan_roller_angle = tan(roller_angle);
+K_new = np.array([[K[0,0],K[0,1],K[0,2],K[0,3],K[0,4]+
+tan_roller_angle*K[0,5]],
+[K[1,0],K[1,1],K[1,2],K[1,3],K[1,4]+ tan_roller_angle*K[1,5]],
+[K[2,0],K[2,1],K[2,2],K[2,3],K[2,4]+ tan_roller_angle*K[2,5]],
+[K[3,0],K[3,1],K[3,2],K[3,3],K[3,4]+ tan_roller_angle*K[3,5]],
+[K[4,0],K[4,1],K[4,2],K[4,3],K[4,4]+ tan_roller_angle*K[4,5]],
+[K[5,0],K[5,1],K[5,2],K[5,3],K[5,4]+ tan_roller_angle*K[5,5]]])
+K_new_new = np.array([[K[0,0],K[0,1],K[0,2],K[0,3],K[0,4]+
+tan_roller_angle*K[0,5]],
+[K[1,0],K[1,1],K[1,2],K[1,3],K[1,4]+ tan_roller_angle*K[1,5]],
+[K[2,0],K[2,1],K[2,2],K[2,3],K[2,4]+ tan_roller_angle*K[2,5]],
+[K[3,0],K[3,1],K[3,2],K[3,3],K[3,4]+ tan_roller_angle*K[3,5]],
+[K_new[4,0]/tan_roller_angle +
+K_new[5,0],K_new[4,1]/tan_roller_angle + K_new[5,1],K_new[4,2]/tan_roller_angle
++ K_new[5,2],K_new[4,3]/tan_roller_angle +
+K_new[5,3],K_new[4,4]/tan_roller_angle + K_new[5,4]]]);
+F_matrix = np.float64([[F1x],[F1y],[0],[0],[0]]);
+#solving for u1,v1,u2,v2,v3
+u = np.linalg.solve(K_new_new, F_matrix);
+u1 = np.float64(u[0]);
+v1 = np.float64(u[1])
+u2 = np.float64(u[2])
+v2 = np.float64(u[3])
+u3 = np.float64(u[4])
+v3 = u3*tan_roller_angle;
+u4 = 0;
+v4 = 0;
+#Element 1 - 1-->2
+delta_1 = sqrt((L1*l1 -u1+u2)**2 +(L1*m1 -v1+v2)**2) - L1;
+stress_1 = E1*delta_1/L1;
+#Element 2 - 1-->3
+delta_2 = sqrt((L2*l2 -u1+u3)**2 +(L2*m2 -v1+v3)**2) - L2;
+stress_2 = E2*delta_2/L2;
+#Element 3 - 2-->3
+delta_3 = sqrt((L3*l3 -u2+u3)**2 +(L3*m3 -v2+v3)**2) - L3;
+stress_3 = E3*delta_3/L3;
+#Element 4 - 2-->4
+delta_4 = sqrt((L4*l4 -u2+u4)**2 +(L4*m4 -v2+v4)**2) - L4;
+stress_4 = E4*delta_4/L4;
+#Element 5 - 3-->4
+delta_5 = sqrt((L5*l5 -u3+u4)**2 +(L5*m5 -v3+v4)**2) - L5;
+stress_5 = E5*delta_5/L5;
+#Calculating forces in each element
+#Element 1
+F1 = stress_1*A1;
+#Element 2
+F2 = stress_2*A2;
+#Element 3
+F3 = stress_3*A3;
+#Element 4
+F4 = stress_4*A4;
+#Element 5
+F5 = stress_5*A5;
+#OUTPUTS
+nodal_displacements = np.float64([u1,v1,u2,v2,u3,v3,u4,v4]);
+reaction_forces = K.dot(nodal_displacements);
+stress = np.float64([stress_1,stress_2,stress_3,stress_4,stress_5]);
+deformation = np.float64([delta_1,delta_2,delta_3,delta_4,delta_5]);
+force_elements = np.float64([F1,F2,F3,F4,F5]);
+reaction_forces = np.round(reaction_forces,1);
+stress = np.round(stress,1);
+deformation = np.round(deformation,6);
+nodal_displacements = np.round(nodal_displacements,6);
+force_elements = np.round(force_elements,1);
+return nodal_displacements, reaction_forces, stress, deformation,
+force_elements
+# Create and resizing a GUI window
+window = Tk()
+window.geometry("1200x700")
+window.configure(bg = 'lightblue')
+# Creating and displaying a canvas
+canvas1 = Canvas(window, bg="lightgreen", height=200, width=600)
+canvas1.place(x=50,y=300)
+# Creating and displaying a LabelFrame for Header
+label_frame1 = LabelFrame(canvas1)
+label1 = Label(label_frame1, text="Input Parameters: Truss Coordinates and
+Force Magnitude/Angles:")
+label1.pack()
+# Displaying and resizing of LabelFrame inside Canvas
+canvas1.create_window(100, 5, window=label_frame1, anchor='w')
+# Creating and displaying a LabelFrame for Nodes
+label_frame2 = LabelFrame(canvas1)
+label2 = Label(label_frame2, text="Node 1:")
+label2.pack()
+label_frame3 = LabelFrame(canvas1)
+label3 = Label(label_frame3, text="Node 2:")
+label3.pack()
+label_frame4 = LabelFrame(canvas1)
+label4 = Label(label_frame4, text="Node 3:")
+label4.pack()
+label_frame5 = LabelFrame(canvas1)
+label5 = Label(label_frame5, text="Node 4:")
+label5.pack()
+label_frame7 = LabelFrame(canvas1)
+label7 = Label(label_frame7, text="Force Magnitude:")
+label7.pack()
+label_frame8 = LabelFrame(canvas1)
+label8 = Label(label_frame8, text="Angle of force w.r.t. horizontal")
+label8.pack()
+label_frame9 = LabelFrame(canvas1)
+label9 = Label(label_frame9, text="Angle of inclination of roller")
+label9.pack()
+label_frameA1 = LabelFrame(canvas1)
+labelA1 = Label(label_frameA1, text="x")
+labelA1.pack()
+label_frameB1 = LabelFrame(canvas1)
+labelB1 = Label(label_frameB1, text="y")
+labelB1.pack()
+label_frameA2 = LabelFrame(canvas1)
+labelA2 = Label(label_frameA2, text="x")
+labelA2.pack()
+label_frameB2 = LabelFrame(canvas1)
+labelB2 = Label(label_frameB2, text="y")
+labelB2.pack()
+label_frameA3 = LabelFrame(canvas1)
+labelA3 = Label(label_frameA3, text="x")
+labelA3.pack()
+label_frameB3 = LabelFrame(canvas1)
+labelB3 = Label(label_frameB3, text="y")
+labelB3.pack()
+label_frameA4 = LabelFrame(canvas1)
+labelA4 = Label(label_frameA4, text="x")
+labelA4.pack()
+label_frameB4 = LabelFrame(canvas1)
+labelB4 = Label(label_frameB4, text="y")
+labelB4.pack()
+label_frame_lbf = LabelFrame(canvas1)
+label_lbf = Label(label_frame_lbf, text="lbf")
+label_lbf.pack()
+label_frame_force_deg = LabelFrame(canvas1)
+label_force_deg = Label(label_frame_force_deg, text="degrees")
+label_force_deg.pack()
+label_frame_roller_deg = LabelFrame(canvas1)
+label_roller_deg = Label(label_frame_roller_deg, text="degrees")
+label_roller_deg.pack()
+label_frame_s = LabelFrame(canvas1)
+label_s = Label(label_frame_s, text="Plot scaling factor")
+label_s.pack()
+# Creating entries
+entry1 = Entry(window, width = 5)
+entry2 = Entry(window, width = 5)
+entry3 = Entry(window, width = 5)
+entry4 = Entry(window, width = 5)
+entry6 = Entry(window, width = 10)
+entry7 = Entry(window, width = 5)
+entry8 = Entry(window, width = 5)
+entry5 = Entry(window, width = 5)
+entry9 = Entry(window, width = 5)
+entry10 = Entry(window, width = 5)
+entry11 = Entry(window, width = 5)
+entry12 = Entry(window, width = 5)
+# Displaying and resizing of LabelFrames inside Canvas
+canvas1.create_window(80, 10, window=label_frame1, anchor='w')
+canvas1.create_window(0, 40, window=label_frame2, anchor='w')
+canvas1.create_window(60, 40, window=entry1, anchor='w')
+canvas1.create_window(100,40, window=label_frameA1, anchor='w')
+canvas1.create_window(120, 40, window=entry5, anchor='w')
+canvas1.create_window(160,40, window=label_frameB1, anchor='w')
+canvas1.create_window(0, 80, window=label_frame3, anchor='w')
+canvas1.create_window(60, 80, window=entry2, anchor='w')
+canvas1.create_window(100,80, window=label_frameA2, anchor='w')
+canvas1.create_window(120, 80, window=entry9, anchor='w')
+canvas1.create_window(160,80, window=label_frameB2, anchor='w')
+canvas1.create_window(0, 120, window=label_frame4, anchor='w')
+canvas1.create_window(60, 120, window=entry3, anchor='w')
+canvas1.create_window(100,120, window=label_frameA3, anchor='w')
+canvas1.create_window(120, 120, window=entry10, anchor='w')
+canvas1.create_window(160,120, window=label_frameB3, anchor='w')
+canvas1.create_window(185, 40, window=label_frame5, anchor='w')
+canvas1.create_window(245, 40, window=entry4, anchor='w')
+canvas1.create_window(285,40, window=label_frameA4, anchor='w')
+canvas1.create_window(310, 40, window=entry11, anchor='w')
+canvas1.create_window(350,40, window=label_frameB4, anchor='w')
+canvas1.create_window(380, 40, window=label_frame7, anchor='w')
+canvas1.create_window(490, 40, window=entry6, anchor='w')
+canvas1.create_window(560,40, window=label_frame_lbf, anchor='w')
+canvas1.create_window(380, 80, window=label_frame8, anchor='w')
+canvas1.create_window(430, 120, window=entry7, anchor='w')
+canvas1.create_window(470,120, window=label_frame_force_deg, anchor='w')
+canvas1.create_window(380, 150, window=label_frame9, anchor='w')
+canvas1.create_window(430, 190, window=entry8, anchor='w')
+canvas1.create_window(470,190, window=label_frame_roller_deg, anchor='w')
+canvas1.create_window(285, 180, window=entry12, anchor='w')
+canvas1.create_window(250, 150, window=label_frame_s, anchor='w')
+x1 = 0
+x2 = 0
+x3 = 0
+x4 = 0
+y1 = 0
+y2 = 0
+y3 = 0
+y4 = 0
+F = 1
+Fa = 1
+A = 1
+nodal_displacement = [0,0,0,0,0,0,0,0]
+reaction_force = [0,0,0,0,0,0,0,0]
+stresses = [0,0,0,0,0]
+deformations = [0,0,0,0,0]
+force_element = [0,0,0,0,0]
+# Set scaling factor to 1 by default
+entry12.insert(0, 1)
+# Function for process button
+def submit():
+x1 = int(entry1.get())
+x2 = int(entry2.get())
+x3 = int(entry3.get())
+x4 = int(entry4.get())
+y1 = int(entry5.get())
+y2 = int(entry9.get())
+y3 = int(entry10.get())
+y4 = int(entry11.get())
+F = int(entry6.get())
+Fa = int(entry7.get())
+A = int(entry8.get())
+s = int(entry12.get())
+plot(x1,x2,x3,x4,y1,y2,y3,y4, 200, 20, "Initial Locations", Fa, TRUE)
+nodal_displacement, reaction_force, stresses, deformations, force_element =
+solver(x1, y1, x2, y2, x3, y3, x4, y4, F, Fa, A)
+create_node("Displacement (inches)", 700, 300, nodal_displacement)
+create_node("Reaction Forces (lbf)", 1100, 300, reaction_force)
+create_node2("Stress (psi)", 300,550, stresses)
+create_node2("Deformation (inches)", 700,550, deformations)
+create_node2("Forces (lbf)", 1100,550, force_element)
+plot(x1+s*nodal_displacement[0],x2+s*nodal_displacement[2],x3+s*nodal_displacem
+ent[4],x4+s*nodal_displacement[6],y1+s*nodal_displacement[1],y2+s*nodal_displac
+ement[3],y3+s*nodal_displacement[5],y4+s*nodal_displacement[7],800, 20,
+"Displaced Locations", A, FALSE)
+btn = Button(canvas1, text='Process', width=8, height=2, bd='10',
+command=submit)
+btn.place(x=65, y=140)
+# Function for nodes frame creator
+def create_node(text, a, b, array):
+# Creating and displaying a canvas for displacement
+canvas1 = Canvas(window, bg="beige", height=200, width=350)
+canvas1.place(x=a,y=b)
+# Creating and displaying a LabelFrame for Header
+label_frame1 = LabelFrame(canvas1)
+label1 = Label(label_frame1, text=text)
+label1.pack()
+# Displaying and resizing of LabelFrame inside Canvas
+canvas1.create_window(100, 5, window=label_frame1, anchor='w')
+# Creating and displaying a LabelFrame for Nodes
+label_frame2 = LabelFrame(canvas1)
+label2 = Label(label_frame2, text="Node 1:")
+label2.pack()
+label_frame3 = LabelFrame(canvas1)
+label3 = Label(label_frame3, text="Node 2:")
+label3.pack()
+label_frame4 = LabelFrame(canvas1)
+label4 = Label(label_frame4, text="Node 3:")
+label4.pack()
+label_frame5 = LabelFrame(canvas1)
+label5 = Label(label_frame5, text="Node 4:")
+label5.pack()
+label_frame6 = LabelFrame(canvas1)
+label6 = Label(label_frame6, text="x")
+label6.pack()
+label_frame7 = LabelFrame(canvas1)
+label7 = Label(label_frame7, text="y")
+label7.pack()
+label_frame8 = LabelFrame(canvas1)
+label8 = Label(label_frame8, text="x")
+label8.pack()
+label_frame9 = LabelFrame(canvas1)
+label9 = Label(label_frame9, text="y")
+label9.pack()
+label_frame10 = LabelFrame(canvas1)
+label10 = Label(label_frame10, text="x")
+label10.pack()
+label_frame11 = LabelFrame(canvas1)
+label11 = Label(label_frame11, text="y")
+label11.pack()
+label_frame12 = LabelFrame(canvas1)
+label12 = Label(label_frame12, text="x")
+label12.pack()
+label_frame13 = LabelFrame(canvas1)
+label13 = Label(label_frame13, text="y")
+label13.pack()
+entry1 = Entry(window, width = 14)
+entry2 = Entry(window, width = 14)
+entry3 = Entry(window, width = 14)
+entry4 = Entry(window, width = 14)
+entry5 = Entry(window, width = 14)
+entry6 = Entry(window, width = 14)
+entry7 = Entry(window, width = 14)
+entry8 = Entry(window, width = 14)
+# Displaying and resizing of LabelFrames inside Canvas
+#Node 1
+canvas1.create_window(100, 10, window=label_frame1, anchor='w')
+canvas1.create_window(0, 40, window=label_frame2, anchor='w')
+canvas1.create_window(60,40, window=entry1, anchor='w')
+canvas1.create_window(155,40, window=label_frame6, anchor='w')
+canvas1.create_window(180,40, window=entry5, anchor='w')
+canvas1.create_window(275,40, window=label_frame7, anchor='w')
+#Node 2
+canvas1.create_window(0, 80, window=label_frame3, anchor='w')
+canvas1.create_window(60,80, window=entry2, anchor='w')
+canvas1.create_window(155,80, window=label_frame8, anchor='w')
+canvas1.create_window(180,80, window=entry6, anchor='w')
+canvas1.create_window(275,80, window=label_frame9, anchor='w')
+#Node 3
+canvas1.create_window(0, 120, window=label_frame4, anchor='w')
+canvas1.create_window(60,120, window=entry3, anchor='w')
+canvas1.create_window(155,120, window=label_frame10, anchor='w')
+canvas1.create_window(180,120, window=entry7, anchor='w')
+canvas1.create_window(275,120, window=label_frame11, anchor='w')
+#Node 4
+canvas1.create_window(0, 160, window=label_frame5, anchor='w')
+canvas1.create_window(60,160, window=entry4, anchor='w')
+canvas1.create_window(155,160, window=label_frame12, anchor='w')
+canvas1.create_window(180,160, window=entry8, anchor='w')
+canvas1.create_window(275,160, window=label_frame13, anchor='w')
+# set values for entry widgets
+entry1.insert(0, array[0])
+entry2.insert(0, array[2])
+entry3.insert(0, array[4])
+entry4.insert(0, array[6])
+entry5.insert(0, array[1])
+entry6.insert(0, array[3])
+entry7.insert(0, array[5])
+entry8.insert(0, array[7])
+create_node("Displacement (inches)", 700, 300, nodal_displacement)
+create_node("Reaction Forces (lbf)", 1100, 300, reaction_force)
+# Function for Other nodes frame creator
+def create_node2(text, a, b, array):
+# Creating and displaying a canvas
+canvas1 = Canvas(window, bg="beige", height=200, width=350)
+canvas1.place(x=a,y=b)
+# Creating and displaying a LabelFrame for Header
+label_frame1 = LabelFrame(canvas1)
+label1 = Label(label_frame1, text=text)
+label1.pack()
+# Displaying and resizing of LabelFrame inside Canvas
+canvas1.create_window(100, 5, window=label_frame1, anchor='w')
+# Creating and displaying a LabelFrame for Nodes
+label_frame2 = LabelFrame(canvas1)
+label2 = Label(label_frame2, text="Truss 1:")
+label2.pack()
+label_frame3 = LabelFrame(canvas1)
+label3 = Label(label_frame3, text="Truss 2:")
+label3.pack()
+label_frame4 = LabelFrame(canvas1)
+label4 = Label(label_frame4, text="Truss 3:")
+label4.pack()
+label_frame5 = LabelFrame(canvas1)
+label5 = Label(label_frame5, text="Truss 4:")
+label5.pack()
+label_frame6 = LabelFrame(canvas1)
+label6 = Label(label_frame6, text="Truss 5:")
+label6.pack()
+# Creating entries
+entry1 = Entry(window, width = 14)
+entry2 = Entry(window, width = 14)
+entry3 = Entry(window, width = 14)
+entry4 = Entry(window, width = 14)
+entry5 = Entry(window, width = 14)
+# Displaying and resizing of LabelFrames inside Canvas
+canvas1.create_window(80, 10, window=label_frame1, anchor='w')
+canvas1.create_window(0, 40, window=label_frame2, anchor='w')
+canvas1.create_window(60, 40, window=entry1, anchor='w')
+canvas1.create_window(0, 80, window=label_frame3, anchor='w')
+canvas1.create_window(60, 80, window=entry2, anchor='w')
+canvas1.create_window(0, 120, window=label_frame4, anchor='w')
+canvas1.create_window(60, 120, window=entry3, anchor='w')
+canvas1.create_window(160, 40, window=label_frame5, anchor='w')
+canvas1.create_window(220, 40, window=entry4, anchor='w')
+canvas1.create_window(160, 80, window=label_frame6, anchor='w')
+canvas1.create_window(220, 80, window=entry5, anchor='w')
+# set values for entry widgets
+entry1.insert(0, array[0])
+entry2.insert(0, array[1])
+entry3.insert(0, array[2])
+entry4.insert(0, array[3])
+entry5.insert(0, array[4])
+create_node2("Stress (psi)", 300,550, stresses)
+create_node2("Deformation (inches)", 700,550, deformations)
+create_node2("Forces (lbf)", 1100,550, force_element)
+# Function to plot values based on location
+def plot(x1,x2,x3,x4,y1,y2,y3,y4, a, b, text, A, B):
+# Create a canvas widget
+canvas=Canvas(window, width=300, height=200)
+canvas.place(x=a,y=b)
+label_frame2 = LabelFrame(canvas)
+label2 = Label(label_frame2, text="X-axis")
+label2.pack()
+label_frame3 = LabelFrame(canvas)
+label3 = Label(label_frame3, text="Y-axis")
+label3.pack()
+label_frame4 = LabelFrame(canvas)
+label4 = Label(label_frame4, text=text)
+label4.pack()
+label_frame5 = LabelFrame(canvas)
+label5 = Label(label_frame5, text="Node 1")
+label5.pack()
+label_frame6 = LabelFrame(canvas)
+label6 = Label(label_frame6, text="Node 2")
+label6.pack()
+label_frame7 = LabelFrame(canvas)
+label7 = Label(label_frame7, text="Node 3")
+label7.pack()
+label_frame8 = LabelFrame(canvas)
+label8 = Label(label_frame8, text="Node 4")
+label8.pack()
+canvas.create_window(180, 160, window=label_frame2, anchor='w')
+canvas.create_window(2, 20, window=label_frame3, anchor='w')
+canvas.create_window(180, 80, window=label_frame4, anchor='w')
+# Add a line in canvas widget
+#x-axis
+canvas.create_line(40,160,160,160,fill="black", arrow='last', width=4)
+#y-axis
+canvas.create_line(40,160,40,40,fill="black", arrow='last', width=4)
+#Lines for nodes
+canvas.create_line(40+5*x3,160-5*y3,40+5*x1,160-5*y1, fill="red", width=5)
+canvas.create_line(40+5*x2,160-5*y2,40+5*x1,160-5*y1, fill="red", width=5)
+canvas.create_line(40+5*x3,160-5*y3,40+5*x2,160-5*y2, fill="red", width=5)
+canvas.create_line(40+5*x3,160-5*y3,40+5*x4,160-5*y4, fill="red", width=5)
+canvas.create_line(40+5*x4,160-5*y4,40+5*x2,160-5*y2, fill="red", width=5)
+#Line for Force
+angle = ((A-180)*math.pi)/180
+Datum_x = 40+(5*x1)
+Datum_y = 160+(5*y1)
+if(B):
+canvas.create_window(40+5*x1+15, 160-5*y1-15, window=label_frame5,
+anchor='w')
+canvas.create_window(40+5*x2, 160-5*y2-20, window=label_frame6,
+anchor='w')
+canvas.create_window(40+5*x3-25, 160-5*y3+20, window=label_frame7,
+anchor='w')
+canvas.create_window(40+5*x4+5, 160-5*y4-15, window=label_frame8,
+anchor='w')
+canvas.create_line(Datum_x,
+Datum_y,Datum_x-(25*math.cos(angle)),Datum_y+(25*math.sin(angle)),
+fill="purple", arrow='last', width=5)
+# Function to create an initial plot
+def plo(a, b, text):
+# Create a canvas widget
+canvas=Canvas(window, width=300, height=200)
+canvas.place(x=a,y=b)
+label_frame2 = LabelFrame(canvas)
+label2 = Label(label_frame2, text="X-axis")
+label2.pack()
+label_frame3 = LabelFrame(canvas)
+label3 = Label(label_frame3, text="Y-axis")
+label3.pack()
+label_frame4 = LabelFrame(canvas)
+label4 = Label(label_frame4, text=text)
+label4.pack()
+canvas.create_window(180, 160, window=label_frame2, anchor='w')
+canvas.create_window(2, 20, window=label_frame3, anchor='w')
+canvas.create_window(180, 80, window=label_frame4, anchor='w')
+# Add a line in canvas widget
+#x-axis
+canvas.create_line(40,160,160,160,fill="black", arrow='last', width=4)
+#y-axis
+canvas.create_line(40,160,40,40,fill="black", arrow='last', width=4)
+plo(200, 20, "Initial Location")
+plo(800,20, "Displaced Locations")
+window.mainloop()
